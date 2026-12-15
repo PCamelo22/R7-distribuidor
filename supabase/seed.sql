@@ -1,20 +1,6 @@
--- Carga inicial gerada a partir do catálogo da demo (marcas e preços fictícios)
+-- Só para desenvolvimento LOCAL (npx supabase start / db reset). Não usar em produção.
+-- Carga gerada a partir do catálogo da demo (marcas e preços fictícios)
 begin;
-insert into public.departamentos (slug,nome,descricao,ordem) values ('cel','Celulares e relógios','Smartphones e smartwatches',0);
-insert into public.departamentos (slug,nome,descricao,ordem) values ('aud','Áudio','Fones, headsets e caixas de som',1);
-insert into public.departamentos (slug,nome,descricao,ordem) values ('ene','Cabos e carregadores','Cabos, fontes e power banks',2);
-insert into public.departamentos (slug,nome,descricao,ordem) values ('div','Diversos','Informática, games, câmeras e térmicos',3);
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'smart','Smartphones',0 from public.departamentos where slug='cel';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'relog','Smartwatches',1 from public.departamentos where slug='cel';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'fones','Fones',2 from public.departamentos where slug='aud';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'caixas','Caixas de som',3 from public.departamentos where slug='aud';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'cabos','Cabos',4 from public.departamentos where slug='ene';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'fontes','Carregadores',5 from public.departamentos where slug='ene';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'pbank','Power banks',6 from public.departamentos where slug='ene';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'info','Informática',7 from public.departamentos where slug='div';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'games','Games',8 from public.departamentos where slug='div';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'cams','Câmeras',9 from public.departamentos where slug='div';
-insert into public.categorias (departamento_id,slug,nome,ordem) select id,'term','Copos e garrafas',10 from public.departamentos where slug='div';
 insert into public.produtos (sku,categoria_id,nome,slug,specs,qtd_caixa,estoque,status) select 'CEL-001',id,'Smartphone Nexo A15 128 GB, 4 GB RAM','smartphone-nexo-a15-128-gb-4-gb-ram-cel-001','["Tela 6,6 polegadas", "Bateria 5.000 mAh", "Dual chip, 4G", "Acompanha carregador e capa"]'::jsonb,5,340,'ativo' from public.categorias where slug='smart';
 insert into public.produto_precos (produto_id,qtd_min,preco) select p.id,v.q,v.pr from public.produtos p, (values (1,896.9),(5,689.9),(20,659.9),(50,629.9)) v(q,pr) where p.sku='CEL-001';
 insert into public.produtos (sku,categoria_id,nome,slug,specs,qtd_caixa,estoque,status) select 'CEL-002',id,'Smartphone Nexo A25 256 GB, 8 GB RAM','smartphone-nexo-a25-256-gb-8-gb-ram-cel-002','["Tela AMOLED 6,7 polegadas", "Câmera tripla 50 MP", "5G, NFC", "Carregamento 33 W"]'::jsonb,5,120,'ativo' from public.categorias where slug='smart';
@@ -67,7 +53,6 @@ insert into public.produtos (sku,categoria_id,nome,slug,specs,qtd_caixa,estoque,
 insert into public.produto_precos (produto_id,qtd_min,preco) select p.id,v.q,v.pr from public.produtos p, (values (1,38.9),(12,29.9),(48,26.9),(144,24.4)) v(q,pr) where p.sku='UTI-002';
 insert into public.produtos (sku,categoria_id,nome,slug,specs,qtd_caixa,estoque,status) select 'UTI-003',id,'Garrafa térmica inox 750 ml','garrafa-termica-inox-750-ml-uti-003','["Mantém a temperatura por 24 h", "Tampa rosqueável", "Livre de BPA"]'::jsonb,12,980,'ativo' from public.categorias where slug='term';
 insert into public.produto_precos (produto_id,qtd_min,preco) select p.id,v.q,v.pr from public.produtos p, (values (1,45.9),(12,34.9),(48,31.9),(144,28.9)) v(q,pr) where p.sku='UTI-003';
-insert into public.home_secoes (titulo,modo,regra,limite,ordem) values ('Ofertas da semana','auto','promocao_ativa',12,1),('Lançamentos','manual',null,12,2),('Mais vendidos','auto','mais_vendidos',12,3),('Novidades no catálogo','auto','novidades',8,4);
 insert into public.home_secao_itens (secao_id,produto_id,ordem) select s.id,p.id,0 from public.home_secoes s, public.produtos p where s.titulo='Lançamentos' and p.sku='CEL-002';
 insert into public.home_secao_itens (secao_id,produto_id,ordem) select s.id,p.id,1 from public.home_secoes s, public.produtos p where s.titulo='Lançamentos' and p.sku='INF-003';
 insert into public.promocoes (nome,inicio,fim) values ('Promoção de lançamento da loja', now(), now() + interval '30 days');

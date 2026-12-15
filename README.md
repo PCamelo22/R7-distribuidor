@@ -45,7 +45,9 @@ supabase/
     ..._schema.sql   tabelas (catálogo, promoções, home, clientes, pedidos, pagamentos)
     ..._regras.sql   views de preço, criar_pedido, webhook, RLS, bucket de mídias
     ..._admin.sql    funções do painel (salvar produto + faixas numa transação)
-  seed.sql           catálogo da demo (26 produtos, marcas e preços fictícios)
+    ..._grants_explicitos.sql  GRANTs por papel (produção não libera acesso automático)
+    ..._dados_base.sql         departamentos, categorias e seções da home (sem produtos)
+  seed.sql           SÓ LOCAL: catálogo da demo (26 produtos, marcas e preços fictícios)
 src/
   app/(loja)/        loja: home, departamento, busca, produto, carrinho, checkout, pedido, conta
   app/admin/         painel: resumo, produtos (+ imagens/vídeos), promoções, página inicial, pedidos
@@ -83,8 +85,28 @@ Hoje está ligado o **MockProvider** (`PAYMENT_PROVIDER=mock`): Pix e boleto fic
 
 Webhooks são idempotentes (`pagamento_eventos` com chave única `(provedor, evento_id)`): o mesmo aviso duas vezes não processa duas vezes, e um evento que falhou é reprocessado no reenvio.
 
-## Subir para produção (quando aprovado)
+## Banco de produção (Supabase do R7, projeto `hwgerynglzmnknutavgw`)
 
-1. Criar o projeto no Supabase (nuvem) e rodar `npx supabase link` + `npx supabase db push`.
-2. Deploy na Vercel com as mesmas variáveis do `.env.example` (chaves da nuvem).
-3. Criar o primeiro admin com o SQL acima.
+Regras:
+- Toda mudança é uma migration nova (`npx supabase migration new <nome>`). Nunca editar migration já aplicada.
+- Tabela nova precisa de RLS, policies e GRANT explícito.
+- Sempre `db push --dry-run` antes, revisar, e só então `db push`.
+- Nunca `--include-seed` nem `db reset --linked`. Nada de alterar tabela pelo painel.
+
+```bash
+npx supabase login
+npx supabase link --project-ref hwgerynglzmnknutavgw
+npx supabase db push --dry-run     # revisar a lista de migrations
+npx supabase db push
+```
+
+Os produtos de produção são cadastrados pelo painel `/admin`.
+
+## Deploy na Vercel
+
+1. Em vercel.com/new, importar este repositório.
+2. Variáveis de ambiente (Supabase > Project Settings > API Keys / Data API):
+   `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`,
+   `PAYMENT_PROVIDER=mock`, `PAYMENT_WEBHOOK_SECRET` (texto aleatório longo), `NEXT_PUBLIC_SITE_URL` (URL da Vercel).
+3. No Supabase > Authentication > URL Configuration, colocar a URL da Vercel em *Site URL*.
+4. Criar o primeiro admin com o SQL da seção "Virar administrador" (SQL Editor do Supabase).
