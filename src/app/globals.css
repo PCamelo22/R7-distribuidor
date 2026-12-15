@@ -1,26 +1,23 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta R7: base clara; preto e amarelo só em destaques (visual final aguarda aprovação do Ryan). */
+@theme {
+  --color-r7-amarelo: #f5c400;
+  --color-r7-preto: #111111;
+  --color-r7-cinza: #f4f4f5;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+body { @apply bg-white text-zinc-900 antialiased; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-50; }
+@utility btn-primario { @apply btn bg-r7-preto text-white hover:bg-zinc-800; }
+@utility btn-amarelo { @apply btn bg-r7-amarelo text-r7-preto hover:brightness-95; }
+@utility btn-claro { @apply btn border border-zinc-300 bg-white hover:bg-zinc-50; }
+@utility btn-perigo { @apply btn border border-red-300 bg-white text-red-700 hover:bg-red-50; }
+@utility input { @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-r7-preto focus:ring-2 focus:ring-r7-amarelo/40; }
+@utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-500; }
+@utility card { @apply rounded-xl border border-zinc-200 bg-white; }
+@utility tabela { @apply w-full text-sm; & th { @apply tabela-th; } & td { @apply tabela-td; } }
+@utility tabela-th { @apply border-b border-zinc-200 px-3 py-2 text-left text-xs font-semibold uppercase text-zinc-500; }
+@utility tabela-td { @apply border-b border-zinc-100 px-3 py-2 align-middle; }

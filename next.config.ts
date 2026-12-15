@@ -2,8 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Loja e painel dependem da sessão do usuário em quase todas as telas: renderização dinâmica simples.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

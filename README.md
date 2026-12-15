@@ -1,36 +1,90 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# R7 Distribuidor
 
-## Getting Started
+Loja de eletrônicos com **varejo e atacado** (preço por faixa de quantidade), painel administrativo e pagamento plugável.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) · Supabase (Postgres, Auth, Storage) · Tailwind 4 · TypeScript.
+
+## Rodar no seu computador
+
+Pré-requisitos: **Node 20+** e **Docker Desktop** aberto.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # sobe Postgres + login + storage locais e aplica migrations + seed
+cp .env.example .env.local  # preencha com os valores de `npx supabase status`
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Em `npx supabase status`: `API URL` → `NEXT_PUBLIC_SUPABASE_URL`, `Publishable key` → `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `Secret key` → `SUPABASE_SECRET_KEY`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Virar administrador
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Crie sua conta em http://localhost:3000/entrar.
+2. Rode no banco (Studio em http://127.0.0.1:54323 → SQL Editor, ou `psql postgresql://postgres:postgres@127.0.0.1:54322/postgres`):
 
-## Learn More
+```sql
+insert into admins (user_id, papel)
+select id, 'dono' from auth.users where email = 'seu@email.com';   -- ou 'editor'
+```
 
-To learn more about Next.js, take a look at the following resources:
+3. Acesse http://localhost:3000/admin.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Comandos úteis
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Comando | O que faz |
+|---|---|
+| `npm run db:reset` | Recria o banco do zero (migrations + seed). Apaga tudo. |
+| `npx supabase migration new nome` | Cria uma nova migration em `supabase/migrations/` |
+| `npx supabase stop` | Desliga o Supabase local |
 
-## Deploy on Vercel
+## Estrutura
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+supabase/
+  migrations/
+    ..._schema.sql   tabelas (catálogo, promoções, home, clientes, pedidos, pagamentos)
+    ..._regras.sql   views de preço, criar_pedido, webhook, RLS, bucket de mídias
+    ..._admin.sql    funções do painel (salvar produto + faixas numa transação)
+  seed.sql           catálogo da demo (26 produtos, marcas e preços fictícios)
+src/
+  app/(loja)/        loja: home, departamento, busca, produto, carrinho, checkout, pedido, conta
+  app/admin/         painel: resumo, produtos (+ imagens/vídeos), promoções, página inicial, pedidos
+  app/api/pagamentos/webhook/[provedor]   endpoint que o gateway chama
+  lib/payments/      contrato PaymentProvider + MockProvider + serviço de pagamento
+  lib/supabase/      clientes do Supabase (navegador, servidor, service role)
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Regras de negócio (onde estão)
+
+- **Preço**: tabela `produto_precos`, uma linha por faixa. `qtd_min = 1` é o varejo. A faixa aplicada é a maior `qtd_min <= quantidade` (`preco_item`).
+- **Promoção**: `promocoes` (período) + `promocao_itens` (% ou preço fixo). Vale só no varejo, a não ser que `aplica_atacado` esteja marcado. Duas promoções no mesmo item: vale o menor preço. O preço vigente sai da view `v_preco_vigente`.
+- **Pedido**: `criar_pedido()` roda tudo numa transação: soma itens repetidos, baixa estoque de forma atômica (falha se faltar), congela nome e preço em `pedido_itens`. O navegador nunca manda preço.
+- **Estoque**: baixa na criação do pedido; volta em `cancelar_pedido()` (cancelamento ou Pix/boleto expirado).
+- **Home**: `banners` + `home_secoes`. Seção *manual* (admin escolhe os SKUs) ou *automática* (`promocao_ativa`, `novidades`, `mais_vendidos`).
+- **Segurança**: RLS em todas as tabelas. Catálogo é público para leitura; escrita só para quem está em `admins`. Cliente só vê os próprios pedidos. Webhook usa a chave secreta no servidor.
+
+## Pagamento
+
+O sistema conversa só com a interface `PaymentProvider` (`src/lib/payments/types.ts`):
+
+```ts
+criarCobranca(input)            // Pix, boleto ou cartão → id no gateway, copia-e-cola, URL do boleto
+consultar(provedorId)           // status atual
+interpretarWebhook(headers, body) // valida assinatura e traduz o evento
+```
+
+Hoje está ligado o **MockProvider** (`PAYMENT_PROVIDER=mock`): Pix e boleto ficam pendentes e a tela do pedido tem botões "Simular pagamento aprovado/expiração", que disparam um webhook assinado de verdade. Cartão aprova na hora (valores terminados em ,13 são recusados, para testar).
+
+**Para plugar um gateway real** (Mercado Pago, Pagar.me, Stripe):
+1. Criar `src/lib/payments/<gateway>.ts` implementando `PaymentProvider`.
+2. Registrar em `src/lib/payments/index.ts` e trocar `PAYMENT_PROVIDER`.
+3. Cadastrar no painel do gateway a URL `https://SEU_DOMINIO/api/pagamentos/webhook/<gateway>`.
+4. Para cartão, usar o SDK do gateway no navegador para gerar o token (o número do cartão nunca passa pelo nosso servidor).
+
+Webhooks são idempotentes (`pagamento_eventos` com chave única `(provedor, evento_id)`): o mesmo aviso duas vezes não processa duas vezes, e um evento que falhou é reprocessado no reenvio.
+
+## Subir para produção (quando aprovado)
+
+1. Criar o projeto no Supabase (nuvem) e rodar `npx supabase link` + `npx supabase db push`.
+2. Deploy na Vercel com as mesmas variáveis do `.env.example` (chaves da nuvem).
+3. Criar o primeiro admin com o SQL acima.
