@@ -13,12 +13,14 @@ export async function iniciarPagamento(pedidoId: number, metodo: MetodoPagamento
 
   const { data: pedido, error } = await db
     .from("pedidos")
-    .select("id, codigo, total, status, cliente:clientes(nome, email, documento)")
+    .select("id, codigo, total, subtotal, desconto, status, endereco, cliente:clientes(nome, email, documento, tipo_pessoa), pedido_itens(sku, nome, quantidade, preco_unitario, faixa_qtd_min)")
     .eq("id", pedidoId)
     .single();
   if (error || !pedido) throw new Error("Pedido não encontrado");
   if (pedido.status !== "aguardando_pagamento") throw new Error("Pedido não está aguardando pagamento");
-  const cliente = pedido.cliente as unknown as { nome: string; email: string; documento: string };
+  const cliente = pedido.cliente as unknown as { nome: string; email: string; documento: string; tipo_pessoa: string };
+  const e = pedido.endereco as { logradouro: string; numero: string; complemento?: string | null; bairro: string; cidade: string; uf: string; cep: string };
+  const itens = (pedido.pedido_itens as { sku: string; nome: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number }[]) ?? [];
 
   const { data: pg, error: e2 } = await db
     .from("pagamentos")
@@ -34,7 +36,14 @@ export async function iniciarPagamento(pedidoId: number, metodo: MetodoPagamento
     metodo,
     parcelas,
     cartaoToken,
-    cliente,
+    cliente: { nome: cliente.nome, email: cliente.email, documento: cliente.documento },
+    resumo: {
+      itens: itens.map((it) => ({ sku: it.sku, nome: it.nome, quantidade: it.quantidade, precoUnitario: Number(it.preco_unitario), faixaQtdMin: it.faixa_qtd_min })),
+      subtotal: Number(pedido.subtotal),
+      desconto: Number(pedido.desconto),
+      endereco: `${e.logradouro}, ${e.numero}${e.complemento ? ` ${e.complemento}` : ""} - ${e.bairro}, ${e.cidade}/${e.uf} - CEP ${e.cep}`,
+      documento: `${cliente.tipo_pessoa === "PJ" ? "CNPJ" : "CPF"} ${formatarDoc(cliente.documento)}`,
+    },
     urlRetorno: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${pedido.codigo}`,
   });
 
@@ -102,4 +111,20 @@ export async function processarWebhook(provedorNome: string, headers: Headers, c
     await db.from("pagamento_eventos").update({ erro: String(e) }).eq("id", eventoRowId);
     throw e;
   }
+}
+
+function formatarDoc(d: string) {
+  return d.length === 14
+    ? d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5")
+    : d.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+}
+
+/** Confirmação manual (provedores sem gateway, ex.: WhatsApp). Chamar só depois de requireAdmin(). */
+export async function confirmarPagamentoManual(pedidoId: number) {
+  const db = createServiceClient();
+  const { data: pg } = await db.from("pagamentos").select("id").eq("pedido_id", pedidoId)
+    .eq("status", "pendente").order("id", { ascending: false }).limit(1).maybeSingle();
+  if (!pg) throw new Error("Nenhum pagamento pendente para este pedido");
+  const { error } = await db.rpc("registrar_status_pagamento", { p_pagamento_id: pg.id, p_status: "aprovado" });
+  if (error) throw new Error(error.message);
 }

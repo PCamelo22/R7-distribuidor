@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { avancarPedido, cancelarPedido } from "../actions";
+import { avancarPedido, cancelarPedido, confirmarPagamento } from "../actions";
 import { dataHora, moeda } from "@/lib/format";
 import { STATUS_PEDIDO, type StatusPedido } from "@/lib/types";
 
@@ -44,7 +44,12 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
                   <td>{STATUS_PEDIDO[st]}</td>
                   <td className="space-x-2 whitespace-nowrap text-xs">
                     {prox ? <form action={avancarPedido.bind(null, p.id, prox)} className="inline"><button className="btn-claro px-2 py-1 text-xs">→ {STATUS_PEDIDO[prox]}</button></form> : null}
-                    {st === "aguardando_pagamento" ? <form action={cancelarPedido.bind(null, p.id)} className="inline"><button className="text-red-600">Cancelar</button></form> : null}
+                    {st === "aguardando_pagamento" ? (
+                      <>
+                        <form action={confirmarPagamento.bind(null, p.id)} className="inline"><button className="btn-amarelo px-2 py-1 text-xs">Confirmar pagamento</button></form>
+                        <form action={cancelarPedido.bind(null, p.id)} className="inline"><button className="text-red-600">Cancelar</button></form>
+                      </>
+                    ) : null}
                   </td>
                 </tr>
               );

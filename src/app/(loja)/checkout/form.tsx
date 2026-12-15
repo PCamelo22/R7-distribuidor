@@ -13,7 +13,7 @@ const METODOS = [
   { id: "cartao", nome: "Cartão de crédito", desc: "Em até 12x" },
 ] as const;
 
-export function CheckoutForm({ enderecos }: { enderecos: End[] }) {
+export function CheckoutForm({ enderecos, viaWhatsApp = false }: { enderecos: End[]; viaWhatsApp?: boolean }) {
   const { itens, totalEstimado, limpar } = useCart();
   const [endereco, setEndereco] = useState(enderecos[0].id);
   const [metodo, setMetodo] = useState<(typeof METODOS)[number]["id"]>("pix");
@@ -48,7 +48,8 @@ export function CheckoutForm({ enderecos }: { enderecos: End[] }) {
           ))}
         </section>
         <section className="card space-y-3 p-5">
-          <h2 className="font-bold">Pagamento</h2>
+          <h2 className="font-bold">{viaWhatsApp ? "Como prefere pagar?" : "Pagamento"}</h2>
+          {viaWhatsApp ? <p className="text-sm text-zinc-500">O pagamento é combinado com a R7 pelo WhatsApp depois que você enviar o pedido.</p> : null}
           <div className="grid gap-3 sm:grid-cols-3">
             {METODOS.map((m) => (
               <button key={m.id} type="button" onClick={() => setMetodo(m.id)}
@@ -57,7 +58,7 @@ export function CheckoutForm({ enderecos }: { enderecos: End[] }) {
               </button>
             ))}
           </div>
-          {metodo === "cartao" ? (
+          {metodo === "cartao" && !viaWhatsApp ? (
             <div>
               <label className="label">Parcelas</label>
               <select value={parcelas} onChange={(e) => setParcelas(Number(e.target.value))} className="input w-40">
@@ -78,7 +79,7 @@ export function CheckoutForm({ enderecos }: { enderecos: End[] }) {
         })}
         <div className="flex justify-between border-t pt-3 font-bold"><span>Total</span><span>{moeda(totalEstimado)}</span></div>
         {erro ? <p className="text-sm text-red-600">{erro}</p> : null}
-        <button onClick={enviar} disabled={pendente} className="btn-amarelo w-full">{pendente ? "Processando..." : "Confirmar pedido"}</button>
+        <button onClick={enviar} disabled={pendente} className="btn-amarelo w-full">{pendente ? "Processando..." : viaWhatsApp ? "Fechar pedido e enviar no WhatsApp" : "Confirmar pedido"}</button>
       </aside>
     </div>
   );

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
 import { CheckoutForm } from "./form";
+import { provedorAtual } from "@/lib/payments";
 
 export const metadata = { title: "Checkout" };
 
@@ -20,5 +21,5 @@ export default async function Checkout() {
       </div>
     );
   }
-  return <CheckoutForm enderecos={enderecos} />;
+  return <CheckoutForm enderecos={enderecos} viaWhatsApp={provedorAtual() === "whatsapp"} />;
 }

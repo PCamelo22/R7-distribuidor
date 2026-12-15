@@ -4,6 +4,7 @@ import { dataHora, moeda } from "@/lib/format";
 import { STATUS_PEDIDO, type StatusPedido } from "@/lib/types";
 import { provedorAtual } from "@/lib/payments";
 import { simularWebhook } from "./actions";
+import { linkWhatsApp } from "@/lib/payments/whatsapp";
 
 export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) {
   const { codigo } = await params;
@@ -14,6 +15,12 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
   if (!p) notFound();
   const pg = [...(p.pagamentos ?? [])].sort((a, b) => b.id - a.id)[0];
   const mock = provedorAtual() === "mock";
+  type Item = { produto_id: number; nome: string; sku: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number };
+  // Link gerado na hora de abrir a página, para a saudação (bom dia/boa tarde/boa noite) bater com o horário do envio.
+  const wa = pg?.provedor === "whatsapp" ? linkWhatsApp({
+    codigo: p.codigo, total: Number(p.total), subtotal: Number(p.subtotal), desconto: Number(p.desconto),
+    itens: (p.pedido_itens as Item[]).map((i) => ({ sku: i.sku, nome: i.nome, quantidade: i.quantidade, precoUnitario: Number(i.preco_unitario), faixaQtdMin: i.faixa_qtd_min })),
+  }) : null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -22,7 +29,20 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
         <p className="text-sm text-zinc-500">{dataHora(p.criado_em)} · <strong>{STATUS_PEDIDO[p.status as StatusPedido]}</strong></p>
       </div>
 
-      {pg && p.status === "aguardando_pagamento" ? (
+      {wa && p.status === "aguardando_pagamento" ? (
+        <section className="card space-y-3 border-green-500 p-5">
+          <h2 className="font-bold">Falta só enviar o pedido para a R7</h2>
+          <p className="text-sm text-zinc-600">
+            Seu pedido e o estoque já estão reservados. Toque no botão para mandar o resumo pelo WhatsApp;
+            a forma de pagamento é combinada direto na conversa.
+          </p>
+          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn w-full bg-green-600 text-white hover:bg-green-700 sm:w-auto">
+            Enviar pedido no WhatsApp
+          </a>
+        </section>
+      ) : null}
+
+      {pg && !wa && p.status === "aguardando_pagamento" ? (
         <section className="card space-y-3 border-r7-amarelo p-5">
           <h2 className="font-bold">Pagamento via {pg.metodo === "pix" ? "Pix" : pg.metodo === "boleto" ? "boleto" : "cartão"}</h2>
           {pg.status === "recusado" ? <p className="text-sm text-red-600">Pagamento recusado. Tente outra forma de pagamento.</p> : null}

@@ -9,6 +9,7 @@ import type { CobrancaInput, CobrancaResultado, EventoWebhook, PaymentProvider, 
  */
 export class MockProvider implements PaymentProvider {
   readonly nome = "mock";
+  readonly automatico = true;
 
   async criarCobranca(i: CobrancaInput): Promise<CobrancaResultado> {
     const provedorId = `mock_${randomUUID()}`;
