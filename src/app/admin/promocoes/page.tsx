@@ -17,7 +17,7 @@ export default async function Promocoes() {
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">Promoções</h1>
       <FormPromocao />
-      <div className="card overflow-hidden">
+      <div className="card overflow-x-auto">
         <table className="tabela">
           <thead><tr><th>Promoção</th><th>Início</th><th>Fim</th><th>Produtos</th><th>Situação</th></tr></thead>
           <tbody>

@@ -42,7 +42,7 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
       ) : null}
 
       <section className="card p-5">
-        <table className="tabela">
+        <div className="overflow-x-auto"><table className="tabela">
           <thead><tr><th>Produto</th><th>Qtd</th><th>Unitário</th><th className="text-right">Total</th></tr></thead>
           <tbody>
             {p.pedido_itens.map((i: { produto_id: number; nome: string; sku: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number }) => (
@@ -53,7 +53,7 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         <div className="mt-3 space-y-1 text-right text-sm">
           <div>Subtotal: {moeda(p.subtotal)}</div>
           {Number(p.desconto) > 0 ? <div className="text-green-700">Desconto de promoção: −{moeda(p.desconto)}</div> : null}

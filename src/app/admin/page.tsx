@@ -27,9 +27,9 @@ export default async function AdminHome() {
       <section className="card p-5">
         <h2 className="mb-3 font-bold">Estoque baixo (menos de 20 un.)</h2>
         {baixo.data?.length ? (
-          <table className="tabela"><thead><tr><th>SKU</th><th>Produto</th><th>Estoque</th></tr></thead>
+          <div className="overflow-x-auto"><table className="tabela"><thead><tr><th>SKU</th><th>Produto</th><th>Estoque</th></tr></thead>
             <tbody>{baixo.data.map((p) => <tr key={p.id}><td>{p.sku}</td><td><Link className="underline" href={`/admin/produtos/${p.id}`}>{p.nome}</Link></td><td>{p.estoque}</td></tr>)}</tbody>
-          </table>
+          </table></div>
         ) : <p className="text-sm text-zinc-500">Nenhum produto com estoque baixo.</p>}
       </section>
     </div>

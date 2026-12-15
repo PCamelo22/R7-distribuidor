@@ -41,7 +41,7 @@ export default async function Conta() {
       <section className="card p-5">
         <h2 className="mb-3 font-bold">Meus pedidos</h2>
         {pedidos?.length ? (
-          <table className="tabela">
+          <div className="overflow-x-auto"><table className="tabela">
             <thead><tr><th>Pedido</th><th>Data</th><th>Status</th><th className="text-right">Total</th></tr></thead>
             <tbody>
               {pedidos.map((p) => (
@@ -53,7 +53,7 @@ export default async function Conta() {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         ) : <p className="text-sm text-zinc-500">Nenhum pedido ainda.</p>}
       </section>
     </div>

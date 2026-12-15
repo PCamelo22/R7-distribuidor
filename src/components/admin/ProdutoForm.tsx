@@ -46,7 +46,7 @@ export function ProdutoForm({ categorias, produto }: { categorias: Cat[]; produt
         <label className="label">Faixas de preço (a de 1 unidade é o varejo)</label>
         <div className="space-y-2">
           {faixas.map((f, i) => (
-            <div key={i} className="flex items-center gap-2">
+            <div key={i} className="flex flex-wrap items-center gap-2">
               <span className="w-20 text-xs text-zinc-500">{i === 0 ? "Varejo" : `Atacado ${i}`}</span>
               <span className="text-sm">a partir de</span>
               <input name="faixa_qtd" type="number" min={1} value={f.qtd_min} readOnly={i === 0}

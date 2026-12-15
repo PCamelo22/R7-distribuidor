@@ -16,18 +16,18 @@ export default async function Produtos({ searchParams }: PageProps<"/admin/produ
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Produtos</h1>
         <Link href="/admin/produtos/novo" className="btn-amarelo">+ Novo produto</Link>
       </div>
-      <form className="flex gap-2">
+      <form className="flex flex-wrap gap-2">
         <input name="q" defaultValue={typeof q === "string" ? q : ""} placeholder="Buscar por nome ou SKU" className="input max-w-sm" />
         <select name="status" defaultValue={typeof status === "string" ? status : ""} className="input w-40">
           <option value="">Todos</option><option value="ativo">Ativos</option><option value="rascunho">Rascunhos</option><option value="inativo">Inativos</option>
         </select>
         <button className="btn-claro">Filtrar</button>
       </form>
-      <div className="card overflow-hidden">
+      <div className="card overflow-x-auto">
         <table className="tabela">
           <thead><tr><th>SKU</th><th>Produto</th><th>Categoria</th><th>Varejo</th><th>Faixas</th><th>Mídias</th><th>Estoque</th><th>Status</th></tr></thead>
           <tbody>

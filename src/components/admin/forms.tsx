@@ -93,9 +93,9 @@ export function FormSecao() {
 export function FormItemSecao({ secaoId }: { secaoId: number }) {
   const [estado, acao, pend] = useActionState(adicionarItemSecao, null);
   return (
-    <Form action={acao} className="flex items-end gap-2">
+    <Form action={acao} className="flex flex-wrap items-end gap-2">
       <input type="hidden" name="secao_id" value={secaoId} />
-      <input name="skus" placeholder="SKUs separados por vírgula" className="input w-72" />
+      <input name="skus" placeholder="SKUs separados por vírgula" className="input w-full sm:w-72" />
       <button disabled={pend} className="btn-claro">Adicionar</button>
       <Msg estado={estado} />
     </Form>

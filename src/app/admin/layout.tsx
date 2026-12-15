@@ -21,16 +21,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     return <div className="p-10 text-center">Seu usuário não tem acesso ao painel. <Link className="underline" href="/">Voltar à loja</Link></div>;
   }
   return (
-    <div className="flex min-h-screen bg-r7-cinza">
-      <aside className="w-56 shrink-0 border-r border-zinc-200 bg-white p-4">
+    <div className="flex min-h-screen flex-col bg-r7-cinza md:flex-row">
+      <aside className="shrink-0 border-b border-zinc-200 bg-white p-4 md:w-56 md:border-b-0 md:border-r">
         <Logo href="/admin" />
-        <nav className="mt-8 flex flex-col gap-1 text-sm">
-          {MENU.map((m) => <Link key={m.href} href={m.href} className="rounded-lg px-3 py-2 hover:bg-r7-cinza">{m.nome}</Link>)}
-          <Link href="/" className="mt-6 rounded-lg px-3 py-2 text-zinc-500 hover:bg-r7-cinza">← Ver loja</Link>
+        <nav className="mt-3 flex gap-1 overflow-x-auto text-sm md:mt-8 md:flex-col">
+          {MENU.map((m) => <Link key={m.href} href={m.href} className="whitespace-nowrap rounded-lg px-3 py-2 hover:bg-r7-cinza">{m.nome}</Link>)}
+          <Link href="/" className="whitespace-nowrap rounded-lg px-3 py-2 text-zinc-500 hover:bg-r7-cinza md:mt-6">← Ver loja</Link>
         </nav>
-        <p className="mt-8 text-xs text-zinc-400">{user.email}<br />Perfil: {admin.papel}</p>
+        <p className="mt-8 hidden text-xs text-zinc-400 md:block">{user.email}<br />Perfil: {admin.papel}</p>
       </aside>
-      <main className="flex-1 overflow-x-auto p-6">{children}</main>
+      <main className="min-w-0 flex-1 p-4 md:p-6">{children}</main>
     </div>
   );
 }

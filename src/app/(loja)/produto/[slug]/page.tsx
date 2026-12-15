@@ -38,7 +38,7 @@ export default async function Produto({ params }: PageProps<"/produto/[slug]">) 
           {p.marca ? <p className="text-sm text-zinc-500">{p.marca}</p> : null}
         </div>
 
-        <table className="tabela card overflow-hidden">
+        <div className="card overflow-x-auto"><table className="tabela">
           <thead><tr><th>Quantidade</th><th>Preço unitário</th></tr></thead>
           <tbody>
             {faixas.map((f, i) => {
@@ -55,7 +55,7 @@ export default async function Produto({ params }: PageProps<"/produto/[slug]">) 
               );
             })}
           </tbody>
-        </table>
+        </table></div>
 
         <AddToCart
           produto={{ produto_id: p.id, slug: p.slug, nome: p.nome, capa: midiaUrl(p.capa_path) ?? p.capa_url, qtd_caixa: p.qtd_caixa, faixas }}

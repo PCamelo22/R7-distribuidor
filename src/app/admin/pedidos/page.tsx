@@ -25,7 +25,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
           <Link key={k} href={`/admin/pedidos?status=${k}`} className={status === k ? "btn-primario" : "btn-claro"}>{v}</Link>
         ))}
       </div>
-      <div className="card overflow-hidden">
+      <div className="card overflow-x-auto">
         <table className="tabela">
           <thead><tr><th>Pedido</th><th>Data</th><th>Cliente</th><th>Pagamento</th><th className="text-right">Total</th><th>Status</th><th></th></tr></thead>
           <tbody>
