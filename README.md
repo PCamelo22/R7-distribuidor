@@ -130,3 +130,11 @@ Com `PAYMENT_PROVIDER=whatsapp`, o `/checkout` aceita visitante: só nome + What
 - A página do pedido só abre com o token do link (`/pedido/R7-000123?t=...`).
 - Limites: 3 pedidos abertos por WhatsApp e 5 pedidos por IP por hora.
 - Cliente logado continua igual (reserva na criação, 48 h).
+
+## Segurança
+
+- **Banco**: RLS em todas as tabelas; pedido, pagamento e estoque só mudam por funções `security definer` com checagem de papel. CPF/CNPJ validado pelos dígitos também no banco (`documento_valido`). Cliente logado: no máximo 3 pedidos aguardando pagamento e 10 por hora. `clientes.email` sempre vem do login.
+- **Navegador**: CSP com nonce por request (`src/proxy.ts` + `src/lib/seguranca.ts`), `frame-ancestors 'none'`/`X-Frame-Options: DENY`, HSTS, `nosniff`, `Permissions-Policy`. Se adicionar um serviço externo (script, API, iframe), inclua o domínio em `montarCsp`.
+- **Checkout sem cadastro**: Cloudflare Turnstile (`NEXT_PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`) + limites por WhatsApp e por IP no banco.
+- **Webhook**: só o provedor ativo (`PAYMENT_PROVIDER`) responde; o resto dá 404. Assinatura HMAC obrigatória.
+- **Supabase (painel, produção)**: senha mínima 8 com letras e números, confirmação de e-mail ligada.
