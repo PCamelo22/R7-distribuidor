@@ -31,7 +31,7 @@ export default async function Conta() {
           <h2 className="font-bold">Endereços</h2>
           <ul className="space-y-1 text-sm">
             {enderecos?.map((e) => (
-              <li key={e.id}>{e.logradouro}, {e.numero} {e.complemento ?? ""} · {e.bairro} · {e.cidade}/{e.uf} · CEP {e.cep}{e.principal ? " (principal)" : ""}</li>
+              <li key={e.id}>{e.logradouro}, {e.numero} {e.complemento ?? ""} · {e.bairro} · {e.cidade}/{e.uf} · CEP {String(e.cep).replace(/^(\d{5})(\d{3})$/, "$1-$2")}{e.principal ? " (principal)" : ""}</li>
             ))}
           </ul>
           <FormEndereco />
