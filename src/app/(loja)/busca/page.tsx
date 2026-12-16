@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ProductGrid } from "@/components/ProductCard";
 import type { ProdutoLoja } from "@/lib/types";
@@ -16,6 +17,9 @@ export default async function Busca({ searchParams }: PageProps<"/busca">) {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{termo ? `Resultados para "${termo}"` : "Todos os produtos"}</h1>
       <ProductGrid produtos={(data ?? []) as ProdutoLoja[]} />
+      {termo && !data?.length ? (
+        <p className="text-sm">Tente outra palavra ou <Link href="/busca" className="underline">veja todos os produtos</Link>.</p>
+      ) : null}
     </div>
   );
 }

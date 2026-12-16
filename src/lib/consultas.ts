@@ -56,12 +56,12 @@ export async function buscarCnpj(valor: string): Promise<Empresa | null | undefi
   const c = await json(`https://api.cnpja.com/v2/establishments/${cnpj}`);
   if (c.dados?.company?.legalName) {
     const d = c.dados;
-    const situacao = String(d.status?.text ?? "");
+    const situacao = String(d.status?.label ?? d.status?.text ?? "");
     return {
-      cnpj, razaoSocial: d.company.legalName, nomeFantasia: d.tradeName ?? "", situacao, ativa: situacao.toLowerCase() === "ativa",
-      telefone: d.phones?.[0] ? so(`${d.phones[0].area}${d.phones[0].number}`) : "",
+      cnpj, razaoSocial: d.company.legalName, nomeFantasia: d.tradeName ?? "", situacao, ativa: d.status?.code === "ACTIVE" || situacao.toLowerCase() === "ativa",
+      telefone: d.phones?.[0] ? so(String(d.phones[0].number ?? "")).replace(/^55(?=\d{10,11}$)/, "") : "",
       endereco: d.address ? {
-        cep: so(String(d.address.zip ?? d.address.postalCode ?? "")), logradouro: d.address.street ?? "", numero: d.address.number ?? "",
+        cep: so(String(d.address.postalCode ?? "")), logradouro: d.address.street ?? "", numero: d.address.number ?? "",
         complemento: d.address.details ?? "", bairro: d.address.district ?? "", cidade: d.address.city ?? "", uf: d.address.state ?? "",
       } : null,
     };

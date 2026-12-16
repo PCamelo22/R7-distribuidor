@@ -83,18 +83,22 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
       ) : null}
 
       <section className="card p-5">
-        <div className="overflow-x-auto"><table className="tabela">
-          <thead><tr><th>Produto</th><th>Qtd</th><th>Unitário</th><th className="text-right">Total</th></tr></thead>
-          <tbody>
-            {p.pedido_itens.map((i: { produto_id: number; nome: string; sku: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number }) => (
-              <tr key={i.produto_id}>
-                <td>{i.nome}<div className="text-xs text-zinc-500">{i.sku} · {i.faixa_qtd_min === 1 ? "varejo" : `atacado ${i.faixa_qtd_min}+`}</div></td>
-                <td>{i.quantidade}</td><td>{moeda(i.preco_unitario)}</td>
-                <td className="text-right">{moeda(i.preco_unitario * i.quantidade)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table></div>
+        <ul className="divide-y divide-zinc-100 text-sm">
+          {p.pedido_itens.map((i: { produto_id: number; nome: string; sku: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number }) => (
+            <li key={i.produto_id} className="flex justify-between gap-3 py-3 first:pt-0">
+              <div className="min-w-0">
+                <div className="font-medium">{i.nome}</div>
+                <div className="text-xs text-zinc-500">
+                  {i.quantidade} × {moeda(i.preco_unitario)} · {i.sku} · {i.faixa_qtd_min === 1 ? "varejo" : `atacado ${i.faixa_qtd_min}+`}
+                </div>
+              </div>
+              <div className="shrink-0 font-semibold">{moeda(i.preco_unitario * i.quantidade)}</div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 border-t pt-3 text-sm text-zinc-600">
+          {p.endereco ? <>Entrega: {enderecoTexto(p.endereco)}</> : "Retirada ou entrega combinada pelo WhatsApp."}
+        </p>
         <div className="mt-3 space-y-1 text-right text-sm">
           <div>Subtotal: {moeda(p.subtotal)}</div>
           {Number(p.desconto) > 0 ? <div className="text-green-700">Desconto de promoção: −{moeda(p.desconto)}</div> : null}
