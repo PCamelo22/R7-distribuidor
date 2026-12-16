@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 /**
  * Tela de abertura: logo animado em todo carregamento completo da página inicial (F5 ou reabrir).
  * Não aparece nas outras páginas, na navegação interna (o layout não recarrega) nem no /admin.
@@ -11,10 +12,12 @@ export const FRASE_ABERTURA = "Eletrônicos no atacado e no varejo, com o melhor
 
 const SCRIPT = `if(location.pathname!=="/")document.documentElement.setAttribute("data-r7-abriu","")`;
 
-export function Abertura() {
+export async function Abertura() {
+  // CSP: script inline só roda com o nonce do request (gerado no proxy.ts)
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: SCRIPT }} />
+      <script nonce={nonce} dangerouslySetInnerHTML={{ __html: SCRIPT }} />
       <div id="r7-abertura" aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/abertura-logo.png" alt="" width={176} height={176} fetchPriority="high" />

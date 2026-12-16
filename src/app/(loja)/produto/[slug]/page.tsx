@@ -22,10 +22,11 @@ export default async function Produto({ params }: PageProps<"/produto/[slug]">) 
   const itens = ((midias ?? []) as Midia[]).map((m) => ({
     id: m.id,
     tipo: m.tipo,
-    src: m.tipo === "video" && m.url_externa ? videoEmbed(m.url_externa) ?? m.url_externa : midiaUrl(m.storage_path) ?? m.url_externa ?? "",
+    // vídeo externo só entra como embed do YouTube/Vimeo; qualquer outro link é descartado
+    src: m.tipo === "video" && m.url_externa ? videoEmbed(m.url_externa) ?? "" : midiaUrl(m.storage_path) ?? m.url_externa ?? "",
     externo: !!m.url_externa,
     alt: m.alt ?? p.nome,
-  }));
+  })).filter((m) => m.src);
   const faixas = p.faixas ?? [];
 
   return (

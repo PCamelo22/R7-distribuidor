@@ -6,7 +6,8 @@ type Estado = { erro?: string; ok?: string } | null;
 
 const destino = (v: FormDataEntryValue | null) => {
   const s = String(v ?? "/conta");
-  return s.startsWith("/") && !s.startsWith("//") ? s : "/conta";
+  // só caminho interno: "//site" e "/\\site" o navegador trata como outro domínio
+  return /^\/(?![\/\\])/.test(s) && !/[\\\r\n]/.test(s) ? s : "/conta";
 };
 
 export async function entrar(_: Estado, form: FormData): Promise<Estado> {
@@ -21,7 +22,8 @@ export async function entrar(_: Estado, form: FormData): Promise<Estado> {
 
 export async function cadastrar(_: Estado, form: FormData): Promise<Estado> {
   const senha = String(form.get("senha"));
-  if (senha.length < 8) return { erro: "A senha precisa ter pelo menos 8 caracteres." };
+  if (senha.length < 8 || senha.length > 72) return { erro: "A senha precisa ter de 8 a 72 caracteres." };
+  if (!/[A-Za-z]/.test(senha) || !/[0-9]/.test(senha)) return { erro: "A senha precisa ter letras e números." };
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({ email: String(form.get("email")), password: senha });
   if (error) return { erro: error.message };

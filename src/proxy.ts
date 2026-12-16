@@ -1,10 +1,19 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { montarCsp } from "@/lib/seguranca";
 
 // Renova a sessão do Supabase a cada request e barra quem não está logado no /admin e /conta.
 // A checagem de papel (admin) é feita de novo no layout e em cada Server Action.
+// Também gera o nonce da CSP: só script com o nonce deste request roda na página.
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = montarCsp(nonce);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+  const seguir = () => NextResponse.next({ request: { headers: requestHeaders } });
+
+  let response = seguir();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -13,7 +22,8 @@ export async function proxy(request: NextRequest) {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {
           list.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          requestHeaders.set("cookie", request.cookies.toString());
+          response = seguir();
           list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
@@ -30,6 +40,7 @@ export async function proxy(request: NextRequest) {
     url.searchParams.set("volta", path);
     return NextResponse.redirect(url);
   }
+  response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 

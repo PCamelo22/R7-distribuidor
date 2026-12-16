@@ -6,6 +6,7 @@ import { iniciarPagamento } from "@/lib/payments/service";
 import { createServiceClient } from "@/lib/supabase/service";
 import { provedorAtual } from "@/lib/payments";
 import { cnpjValido, cpfValido, soDigitos } from "@/lib/documento";
+import { captchaValido } from "@/lib/turnstile";
 
 const Entrada = z.object({
   itens: z.array(z.object({ produto_id: z.number().int().positive(), quantidade: z.number().int().positive() })).min(1),
@@ -43,6 +44,7 @@ const EntradaVisitante = z.object({
   whatsapp: z.string().transform(soDigitos).refine((t) => /^(55)?[1-9]\d(\d{8}|9\d{8})$/.test(t), "WhatsApp inválido: use DDD + número."),
   documento: z.string().transform(soDigitos).refine((d) => d === "" || cpfValido(d) || cnpjValido(d), "CPF ou CNPJ inválido.").optional(),
   metodo: Entrada.shape.metodo,
+  captcha: z.string().max(2048).nullish(),
   endereco: z.object({
     cep: z.string().transform(soDigitos).refine((c) => c.length === 8, "CEP inválido."),
     logradouro: z.string().trim().min(2, "Informe a rua.").max(120),
@@ -65,6 +67,9 @@ export async function finalizarCompraVisitante(entrada: z.input<typeof EntradaVi
 
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || null;
+  if (!(await captchaValido(r.data.captcha, ip))) {
+    return { erro: "Não conseguimos confirmar que você não é um robô. Recarregue a página e tente de novo.", captcha: true };
+  }
   const db = createServiceClient();
   const { data, error } = await db.rpc("criar_pedido_visitante", {
     p_itens: r.data.itens,

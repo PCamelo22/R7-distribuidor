@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/supabase/server";
-import { slugify } from "@/lib/format";
+import { slugify, videoEmbed } from "@/lib/format";
 import { confirmarPagamentoManual } from "@/lib/payments/service";
 
 type Resultado = { erro?: string; ok?: string } | null;
@@ -64,6 +64,7 @@ export async function excluirProduto(id: number) {
 export async function registrarMidia(produtoId: number, m: { tipo: "imagem" | "video"; storage_path?: string; url_externa?: string; alt?: string }) {
   const { supabase } = await requireAdmin();
   if (m.url_externa && !/^https:\/\//.test(m.url_externa)) return { erro: "O link precisa começar com https://" };
+  if (m.tipo === "video" && m.url_externa && !videoEmbed(m.url_externa)) return { erro: "Use um link do YouTube ou do Vimeo." };
   const { data: ult } = await supabase.from("produto_midias").select("ordem").eq("produto_id", produtoId).order("ordem", { ascending: false }).limit(1).maybeSingle();
   const { error } = await supabase.from("produto_midias").insert({ produto_id: produtoId, ...m, ordem: (ult?.ordem ?? -1) + 1 });
   if (error) return { erro: error.message };

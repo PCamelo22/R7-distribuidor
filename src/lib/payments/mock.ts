@@ -52,5 +52,8 @@ export class MockProvider implements PaymentProvider {
 export function assinar(corpo: string) {
   const segredo = process.env.PAYMENT_WEBHOOK_SECRET;
   if (!segredo) throw new Error("PAYMENT_WEBHOOK_SECRET não configurado");
+  if (process.env.NODE_ENV === "production" && (segredo.length < 32 || segredo === "troque-este-segredo")) {
+    throw new Error("PAYMENT_WEBHOOK_SECRET fraco: use pelo menos 32 caracteres aleatórios");
+  }
   return createHmac("sha256", segredo).update(corpo).digest("hex");
 }

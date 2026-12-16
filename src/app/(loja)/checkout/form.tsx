@@ -1,5 +1,6 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
+import { Captcha, type CaptchaRef } from "@/components/Captcha";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart";
 import { faixaPara } from "@/lib/pricing";
@@ -24,6 +25,8 @@ export function CheckoutForm({ enderecos = [], viaWhatsApp = false, visitante = 
   const [metodo, setMetodo] = useState<(typeof METODOS)[number]["id"]>("pix");
   const [parcelas, setParcelas] = useState(1);
   const [erro, setErro] = useState<string | null>(null);
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const captchaRef = useRef<CaptchaRef>(null);
   const [pendente, start] = useTransition();
   const router = useRouter();
 
@@ -33,7 +36,9 @@ export function CheckoutForm({ enderecos = [], viaWhatsApp = false, visitante = 
     setErro(null);
     const lista = itens.map((i) => ({ produto_id: i.produto_id, quantidade: i.quantidade }));
     if (visitante) {
-      const v = await finalizarCompraVisitante({ itens: lista, ...contato, metodo, endereco: entrega ? end : undefined });
+      const v = await finalizarCompraVisitante({ itens: lista, ...contato, metodo, captcha, endereco: entrega ? end : undefined });
+      // o token do captcha vale uma vez só: depois de qualquer resposta, pede outro
+      captchaRef.current?.reset();
       if ("erro" in v && v.erro) return setErro(v.erro);
       limpar();
       return router.push(v.url!);
@@ -151,6 +156,7 @@ export function CheckoutForm({ enderecos = [], viaWhatsApp = false, visitante = 
           return <div key={i.produto_id} className="flex justify-between gap-2 text-sm"><span className="line-clamp-1">{i.quantidade}× {i.nome}</span><span>{moeda((f?.preco_final ?? 0) * i.quantidade)}</span></div>;
         })}
         <div className="flex justify-between border-t pt-3 font-bold"><span>Total</span><span>{moeda(totalEstimado)}</span></div>
+        {visitante ? <Captcha ref={captchaRef} onToken={setCaptcha} /> : null}
         {erro ? <p className="text-sm text-red-600">{erro}</p> : null}
         <button onClick={enviar} disabled={pendente} className="btn-amarelo w-full">{pendente ? "Processando..." : viaWhatsApp ? "Fechar pedido e enviar no WhatsApp" : "Confirmar pedido"}</button>
       </aside>

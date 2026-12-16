@@ -16,7 +16,8 @@ export function Galeria({ itens }: { itens: Item[] }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={it.src} alt={it.alt} className="h-full w-full object-contain p-6" />
         ) : it.externo ? (
-          <iframe src={it.src} title={it.alt} className="h-full w-full" allow="autoplay; encrypted-media" allowFullScreen />
+          <iframe src={it.src} title={it.alt} className="h-full w-full" allow="autoplay; encrypted-media" allowFullScreen
+            sandbox="allow-scripts allow-same-origin allow-presentation" referrerPolicy="strict-origin-when-cross-origin" />
         ) : (
           <video src={it.src} controls className="h-full w-full object-contain" />
         )}
