@@ -5,6 +5,7 @@ import { useCart } from "@/components/cart";
 import { faixaPara } from "@/lib/pricing";
 import { moeda } from "@/lib/format";
 import { finalizarCompra, finalizarCompraVisitante } from "./actions";
+import { Aviso, CampoCep, useConsultaCnpj } from "@/components/CamposConsulta";
 
 type End = { id: number; logradouro: string; numero: string; cidade: string; uf: string; principal: boolean };
 const METODOS = [
@@ -17,6 +18,9 @@ export function CheckoutForm({ enderecos = [], viaWhatsApp = false, visitante = 
   const { itens, totalEstimado, limpar } = useCart();
   const [endereco, setEndereco] = useState(enderecos[0]?.id ?? 0);
   const [contato, setContato] = useState({ nome: "", whatsapp: "", documento: "" });
+  const [entrega, setEntrega] = useState(false);
+  const [end, setEnd] = useState({ cep: "", logradouro: "", numero: "", complemento: "", bairro: "", cidade: "", uf: "" });
+  const cnpj = useConsultaCnpj();
   const [metodo, setMetodo] = useState<(typeof METODOS)[number]["id"]>("pix");
   const [parcelas, setParcelas] = useState(1);
   const [erro, setErro] = useState<string | null>(null);
@@ -29,7 +33,7 @@ export function CheckoutForm({ enderecos = [], viaWhatsApp = false, visitante = 
     setErro(null);
     const lista = itens.map((i) => ({ produto_id: i.produto_id, quantidade: i.quantidade }));
     if (visitante) {
-      const v = await finalizarCompraVisitante({ itens: lista, ...contato, metodo });
+      const v = await finalizarCompraVisitante({ itens: lista, ...contato, metodo, endereco: entrega ? end : undefined });
       if ("erro" in v && v.erro) return setErro(v.erro);
       limpar();
       return router.push(v.url!);
@@ -66,9 +70,44 @@ export function CheckoutForm({ enderecos = [], viaWhatsApp = false, visitante = 
               <div>
                 <label className="label" htmlFor="c-doc">CPF ou CNPJ <span className="font-normal text-zinc-400">(opcional)</span></label>
                 <input id="c-doc" name="documento" className="input" inputMode="numeric"
-                  value={contato.documento} onChange={(e) => setContato({ ...contato, documento: e.target.value })} />
+                  value={contato.documento} onChange={(e) => setContato({ ...contato, documento: e.target.value })}
+                  onBlur={async (e) => {
+                    const r = await cnpj.consultar(e.target.value);
+                    if (r) setContato((c) => ({ ...c, nome: c.nome.trim() ? c.nome : r.razaoSocial }));
+                  }} />
+                <Aviso status={cnpj.status} />
               </div>
             </div>
+            <fieldset className="space-y-2 border-t pt-3">
+              <legend className="label">Como quer receber?</legend>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="radio" name="receber" checked={!entrega} onChange={() => setEntrega(false)} /> Retirar ou combinar pelo WhatsApp
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="radio" name="receber" checked={entrega} onChange={() => setEntrega(true)} /> Entrega no meu endereço
+              </label>
+            </fieldset>
+            {entrega ? (
+              <div className="grid gap-3 sm:grid-cols-6">
+                <div className="sm:col-span-2">
+                  <label className="label" htmlFor="e-cep">CEP</label>
+                  <CampoCep id="e-cep" required onValor={(v) => setEnd((e) => ({ ...e, cep: v }))} onEndereco={(r) => { setEnd((e) => ({ ...e, ...r })); setTimeout(() => document.getElementById(r.logradouro ? "e-num" : "e-log")?.focus(), 0); }} />
+                </div>
+                <div className="sm:col-span-4"><label className="label" htmlFor="e-log">Rua</label>
+                  <input id="e-log" name="logradouro" className="input" required value={end.logradouro} onChange={(e) => setEnd({ ...end, logradouro: e.target.value })} /></div>
+                <div className="sm:col-span-2"><label className="label" htmlFor="e-num">Número</label>
+                  <input id="e-num" name="numero" className="input" required value={end.numero} onChange={(e) => setEnd({ ...end, numero: e.target.value })} /></div>
+                <div className="sm:col-span-4"><label className="label" htmlFor="e-comp">Complemento</label>
+                  <input id="e-comp" name="complemento" className="input" value={end.complemento} onChange={(e) => setEnd({ ...end, complemento: e.target.value })} /></div>
+                <div className="sm:col-span-3"><label className="label" htmlFor="e-bai">Bairro</label>
+                  <input id="e-bai" name="bairro" className="input" required value={end.bairro} onChange={(e) => setEnd({ ...end, bairro: e.target.value })} /></div>
+                <div className="sm:col-span-2"><label className="label" htmlFor="e-cid">Cidade</label>
+                  <input id="e-cid" name="cidade" className="input" required value={end.cidade} onChange={(e) => setEnd({ ...end, cidade: e.target.value })} /></div>
+                <div className="sm:col-span-1"><label className="label" htmlFor="e-uf">UF</label>
+                  <input id="e-uf" name="uf" className="input" required maxLength={2} value={end.uf} onChange={(e) => setEnd({ ...end, uf: e.target.value.toUpperCase() })} /></div>
+                <p className="text-xs text-zinc-500 sm:col-span-6">O valor e o prazo da entrega são combinados com a R7 na conversa.</p>
+              </div>
+            ) : null}
             <p className="text-xs text-zinc-500">Já tem conta? <a href="/entrar?volta=/checkout" className="underline">Entre</a> para ver seus pedidos depois.</p>
           </section>
         ) : null}

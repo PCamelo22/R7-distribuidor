@@ -8,6 +8,9 @@ import { simularWebhook } from "./actions";
 import { linkWhatsApp, RESERVA_HORAS } from "@/lib/payments/whatsapp";
 import { EnviarWhatsApp } from "@/components/EnviarWhatsApp";
 
+type End = { logradouro: string; numero: string; complemento?: string | null; bairro: string; cidade: string; uf: string; cep: string } | null;
+const enderecoTexto = (e: End) => e ? `${e.logradouro}, ${e.numero}${e.complemento ? ` ${e.complemento}` : ""} - ${e.bairro}, ${e.cidade}/${e.uf} - CEP ${e.cep.replace(/^(\d{5})(\d{3})$/, "$1-$2")}` : undefined;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default async function Pedido({ params, searchParams }: PageProps<"/pedido/[codigo]">) {
@@ -35,6 +38,7 @@ export default async function Pedido({ params, searchParams }: PageProps<"/pedid
   // Link gerado na hora de abrir a página, para a saudação (bom dia/boa tarde/boa noite) bater com o horário do envio.
   const wa = pg?.provedor === "whatsapp" ? linkWhatsApp({
     codigo: p.codigo, total: Number(p.total), subtotal: Number(p.subtotal), desconto: Number(p.desconto),
+    entrega: enderecoTexto(p.endereco),
     itens: (p.pedido_itens as Item[]).map((i) => ({ sku: i.sku, nome: i.nome, quantidade: i.quantidade, precoUnitario: Number(i.preco_unitario), faixaQtdMin: i.faixa_qtd_min })),
   }) : null;
 

@@ -43,6 +43,15 @@ const EntradaVisitante = z.object({
   whatsapp: z.string().transform(soDigitos).refine((t) => /^(55)?[1-9]\d(\d{8}|9\d{8})$/.test(t), "WhatsApp inválido: use DDD + número."),
   documento: z.string().transform(soDigitos).refine((d) => d === "" || cpfValido(d) || cnpjValido(d), "CPF ou CNPJ inválido.").optional(),
   metodo: Entrada.shape.metodo,
+  endereco: z.object({
+    cep: z.string().transform(soDigitos).refine((c) => c.length === 8, "CEP inválido."),
+    logradouro: z.string().trim().min(2, "Informe a rua.").max(120),
+    numero: z.string().trim().min(1, "Informe o número.").max(20),
+    complemento: z.string().trim().max(60).optional(),
+    bairro: z.string().trim().min(2, "Informe o bairro.").max(80),
+    cidade: z.string().trim().min(2, "Informe a cidade.").max(80),
+    uf: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, "UF inválida."),
+  }).optional(),
 });
 
 /**
@@ -66,6 +75,11 @@ export async function finalizarCompraVisitante(entrada: z.input<typeof EntradaVi
   });
   if (error) return { erro: error.message };
   const pedido = (data as { id: number; codigo: string; acesso_token: string }[])[0];
+  if (r.data.endereco) {
+    // Endereço de entrega do visitante (opcional). O frete é combinado na conversa.
+    const { complemento, ...e } = r.data.endereco;
+    await db.from("pedidos").update({ endereco: { ...e, complemento: complemento || null } }).eq("id", pedido.id);
+  }
   const url = `/pedido/${pedido.codigo}?t=${pedido.acesso_token}`;
 
   try {
