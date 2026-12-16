@@ -263,9 +263,16 @@ export async function avancarPedido(id: number, novo: string) {
 /** Pagamento combinado fora do sistema (WhatsApp): o admin confirma e o pedido vira "pago". */
 export async function confirmarPagamento(id: number) {
   await requireAdmin();
-  await confirmarPagamentoManual(id);
+  let erro = "";
+  try {
+    await confirmarPagamentoManual(id);
+  } catch (e) {
+    // ex.: pedido sem cadastro e o estoque acabou antes da confirmação
+    erro = e instanceof Error ? e.message : String(e);
+  }
   revalidatePath("/admin/pedidos");
   revalidatePath("/admin");
+  if (erro) redirect(`/admin/pedidos?erro=${encodeURIComponent(erro)}`);
 }
 
 export async function cancelarPedido(id: number) {

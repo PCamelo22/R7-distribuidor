@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getUser } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { dataHora, moeda } from "@/lib/format";
 import { STATUS_PEDIDO, type StatusPedido } from "@/lib/types";
 import { provedorAtual } from "@/lib/payments";
@@ -7,13 +8,26 @@ import { simularWebhook } from "./actions";
 import { linkWhatsApp, RESERVA_HORAS } from "@/lib/payments/whatsapp";
 import { EnviarWhatsApp } from "@/components/EnviarWhatsApp";
 
-export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function Pedido({ params, searchParams }: PageProps<"/pedido/[codigo]">) {
   const { codigo } = await params;
-  const { supabase, user } = await getUser();
-  if (!user) notFound();
-  const { data: p } = await supabase.from("pedidos")
-    .select("*, pedido_itens(*), pagamentos(*)").eq("codigo", codigo).single();
+  const { t } = await searchParams;
+  const SELECT = "*, pedido_itens(*), pagamentos(*)";
+  let p;
+  if (typeof t === "string" && UUID.test(t)) {
+    // Pedido sem cadastro: só abre com o token secreto do link (o código sozinho é fácil de adivinhar).
+    const { data } = await createServiceClient().from("pedidos").select(SELECT)
+      .eq("codigo", codigo).eq("acesso_token", t).is("cliente_id", null).maybeSingle();
+    p = data;
+  } else {
+    const { supabase, user } = await getUser();
+    if (!user) notFound();
+    const { data } = await supabase.from("pedidos").select(SELECT).eq("codigo", codigo).maybeSingle();
+    p = data;
+  }
   if (!p) notFound();
+  const visitante = !p.cliente_id;
   const pg = [...(p.pagamentos ?? [])].sort((a, b) => b.id - a.id)[0];
   const mock = provedorAtual() === "mock";
   const reservadoAte = dataHora(new Date(new Date(p.criado_em).getTime() + RESERVA_HORAS * 3600_000).toISOString());
@@ -29,16 +43,19 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
       <div>
         <h1 className="text-2xl font-bold">Pedido {p.codigo}</h1>
         <p className="text-sm text-zinc-500">{dataHora(p.criado_em)} · <strong>{STATUS_PEDIDO[p.status as StatusPedido]}</strong></p>
+        {visitante && t ? <p className="mt-1 text-xs text-zinc-500">Pedido de {p.contato_nome}. Guarde este link: é o único jeito de abrir este pedido sem cadastro.</p> : null}
       </div>
 
       {wa && p.status === "aguardando_pagamento" ? (
         <section className="card space-y-3 border-green-500 p-5">
           <h2 className="font-bold">Falta só enviar o pedido para a R7</h2>
           <p className="text-sm text-zinc-600">
-            Seu pedido e o estoque estão reservados até <strong>{reservadoAte}</strong>. Toque no botão para mandar o resumo
-            pelo WhatsApp; a forma de pagamento é combinada direto na conversa.
+            {p.estoque_baixado
+              ? <>Seu pedido e o estoque estão reservados até <strong>{reservadoAte}</strong>.</>
+              : <>Seu pedido fica aberto até <strong>{reservadoAte}</strong>. A R7 confirma a disponibilidade na conversa.</>}{" "}
+            Toque no botão para mandar o resumo pelo WhatsApp; a forma de pagamento é combinada direto na conversa.
           </p>
-          <EnviarWhatsApp href={wa} codigo={p.codigo} reservadoAte={reservadoAte} horas={RESERVA_HORAS} />
+          <EnviarWhatsApp href={wa} codigo={p.codigo} reservadoAte={reservadoAte} horas={RESERVA_HORAS} reservaEstoque={p.estoque_baixado} />
         </section>
       ) : null}
 

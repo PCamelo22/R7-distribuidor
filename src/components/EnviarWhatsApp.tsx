@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 
 /** Botão que, antes de abrir o WhatsApp, mostra um aviso sobre a reserva do pedido. */
-export function EnviarWhatsApp({ href, codigo, reservadoAte, horas }: { href: string; codigo: string; reservadoAte: string; horas: number }) {
+export function EnviarWhatsApp({ href, codigo, reservadoAte, horas, reservaEstoque = true }: { href: string; codigo: string; reservadoAte: string; horas: number; reservaEstoque?: boolean }) {
   const [aberto, setAberto] = useState(false);
 
   useEffect(() => {
@@ -24,7 +24,11 @@ export function EnviarWhatsApp({ href, codigo, reservadoAte, horas }: { href: st
             onClick={(e) => e.stopPropagation()}>
             <h2 id="aviso-titulo" className="text-lg font-bold">Atenção antes de enviar</h2>
             <ul className="list-disc space-y-2 pl-5 text-sm text-zinc-700">
-              <li>O pedido <strong>{codigo}</strong> fica reservado por <strong>{horas} horas</strong>, até <strong>{reservadoAte}</strong>. Depois disso, ele é cancelado e os produtos voltam para o estoque.</li>
+              {reservaEstoque ? (
+                <li>O pedido <strong>{codigo}</strong> fica reservado por <strong>{horas} horas</strong>, até <strong>{reservadoAte}</strong>. Depois disso, ele é cancelado e os produtos voltam para o estoque.</li>
+              ) : (
+                <li>O pedido <strong>{codigo}</strong> fica aberto por <strong>{horas} horas</strong>, até <strong>{reservadoAte}</strong>. Os produtos <strong>não ficam reservados</strong>: a R7 confirma a disponibilidade na conversa.</li>
+              )}
               <li>O pedido só é <strong>confirmado</strong> depois que você enviar a mensagem e a R7 confirmar o pagamento pelo WhatsApp.</li>
               <li>Não altere os itens nem os valores da mensagem.</li>
             </ul>
