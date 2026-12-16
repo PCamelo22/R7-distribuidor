@@ -16,10 +16,10 @@ export default function Carrinho() {
           const f = faixaPara(i.faixas, i.quantidade);
           const prox = proximaFaixa(i.faixas, i.quantidade);
           return (
-            <div key={i.produto_id} className="flex items-center gap-4 p-4">
+            <div key={i.produto_id} className="flex flex-wrap items-center gap-3 p-4 sm:flex-nowrap sm:gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {i.capa ? <img src={i.capa} alt="" className="h-16 w-16 rounded bg-r7-cinza object-contain" /> : <div className="h-16 w-16 rounded bg-r7-cinza" />}
-              <div className="flex-1">
+              <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] sm:basis-auto">
                 <Link href={`/produto/${i.slug}`} className="text-sm font-medium hover:underline">{i.nome}</Link>
                 <p className="text-xs text-zinc-500">
                   {f?.qtd_min === 1 ? "Preço de varejo" : `Faixa de atacado (${f?.qtd_min}+ un.)`} · {moeda(f?.preco_final)} / un.

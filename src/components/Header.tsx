@@ -13,15 +13,15 @@ export async function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur">
-      <div className="bg-r7-preto py-1 text-center text-xs text-white">
+      <div className="bg-r7-preto px-2 py-1 text-center text-[11px] text-white sm:text-xs">
         Varejo a partir de 1 unidade. Atacado com preço por faixa de quantidade.
       </div>
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <Logo />
-        <form action="/busca" className="flex-1">
+        <form action="/busca" className="order-last w-full md:order-none md:w-auto md:flex-1">
           <input name="q" placeholder="Buscar produtos, SKU..." className="input" />
         </form>
-        <nav className="flex items-center gap-4 text-sm font-medium">
+        <nav className="ml-auto flex items-center gap-4 whitespace-nowrap text-sm font-medium md:ml-0">
           {admin ? <Link href="/admin" className="rounded bg-r7-amarelo px-2 py-1 text-xs font-bold">Painel</Link> : null}
           <Link href={auth.user ? "/conta" : "/entrar"}>{auth.user ? "Minha conta" : "Entrar"}</Link>
           <CartBadge />

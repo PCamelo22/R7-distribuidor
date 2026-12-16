@@ -14,7 +14,7 @@ export default async function Promocao({ params }: PageProps<"/admin/promocoes/[
     produtos: { sku: string; nome: string; produto_precos: { qtd_min: number; preco: number }[] } };
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{p.nome}</h1>
         <form action={excluirPromocao.bind(null, p.id)}><button className="btn-perigo">Excluir</button></form>
       </div>
@@ -22,7 +22,7 @@ export default async function Promocao({ params }: PageProps<"/admin/promocoes/[
       <section className="card space-y-4 p-5">
         <h2 className="font-bold">Produtos na promoção</h2>
         <FormItemPromocao promocaoId={p.id} />
-        <table className="tabela">
+        <div className="overflow-x-auto"><table className="tabela">
           <thead><tr><th>SKU</th><th>Produto</th><th>Varejo normal</th><th>Desconto</th><th>Atacado</th><th></th></tr></thead>
           <tbody>
             {(p.promocao_itens as Item[]).map((i) => (
@@ -36,7 +36,7 @@ export default async function Promocao({ params }: PageProps<"/admin/promocoes/[
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
         <p className="text-xs text-zinc-500">Se um produto estiver em mais de uma promoção ao mesmo tempo, vale o menor preço. A promoção nunca deixa o preço acima do de tabela.</p>
       </section>
     </div>

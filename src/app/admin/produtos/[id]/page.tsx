@@ -23,7 +23,7 @@ export default async function EditarProduto({ params, searchParams }: PageProps<
   };
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{p.nome}</h1>
         <div className="flex gap-2">
           {p.status === "ativo" ? <Link href={`/produto/${p.slug}`} target="_blank" className="btn-claro">Ver na loja</Link> : null}

@@ -29,7 +29,7 @@ export default async function AdminHomePage() {
             return (
               <div key={b.id} className={`flex gap-3 rounded-lg border p-3 ${b.ativo ? "" : "opacity-50"}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                {img ? <img src={img} alt="" className="h-16 w-32 rounded object-cover" /> : <div className="h-16 w-32 rounded border-l-4 border-r7-amarelo bg-r7-cinza" />}
+                {img ? <img src={img} alt="" className="h-16 w-20 shrink-0 rounded object-cover sm:w-32" /> : <div className="h-16 w-20 shrink-0 rounded border-l-4 border-r7-amarelo bg-r7-cinza sm:w-32" />}
                 <div className="flex-1 text-sm">
                   <div className="font-semibold">{b.titulo ?? "(só imagem)"}</div>
                   <div className="text-xs text-zinc-500">{b.link ?? "sem link"} · ordem {b.ordem}</div>
@@ -51,7 +51,7 @@ export default async function AdminHomePage() {
         <p className="text-sm text-zinc-500">Aparecem na home na ordem abaixo. Seções vazias ficam escondidas.</p>
         {secoes?.map((s) => (
           <div key={s.id} className={`space-y-2 rounded-lg border p-4 ${s.ativo ? "" : "opacity-50"}`}>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <strong>{s.titulo}</strong>
               <span className="rounded bg-zinc-100 px-2 text-xs">{s.modo === "manual" ? "Manual" : REGRA[s.regra]}</span>
               <span className="text-xs text-zinc-500">até {s.limite} produtos · ordem {s.ordem}</span>
@@ -66,7 +66,7 @@ export default async function AdminHomePage() {
               <>
                 <div className="flex flex-wrap gap-2">
                   {[...(s.home_secao_itens as ItemSecao[])].sort((a, b) => a.ordem - b.ordem).map((i) => (
-                    <span key={i.produtos.id} className="flex items-center gap-2 rounded-full bg-r7-cinza px-3 py-1 text-xs">
+                    <span key={i.produtos.id} className="flex max-w-full items-center gap-2 rounded-full bg-r7-cinza px-3 py-1 text-xs">
                       {i.produtos.sku} · {i.produtos.nome}
                       <form action={removerItemSecao.bind(null, s.id, i.produtos.id)}><button className="text-red-600">×</button></form>
                     </span>
