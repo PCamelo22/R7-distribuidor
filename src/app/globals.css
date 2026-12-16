@@ -33,7 +33,7 @@ body { @apply bg-white text-zinc-900 antialiased; }
   justify-content: center;
   gap: 1.5rem;
   background: #fff;
-  animation: r7-abertura-sai 0.4s ease-in 1.6s forwards;
+  animation: r7-abertura-sai 0.35s ease-in 1.2s forwards;
   padding: 1.5rem;
   text-align: center;
 }
@@ -52,7 +52,7 @@ html[data-r7-abriu] #r7-abertura {
   font-weight: 600;
   line-height: 1.4;
   color: #18181b;
-  animation: r7-abertura-frase 0.5s ease-out 0.35s both;
+  animation: r7-abertura-frase 0.4s ease-out 0.25s both;
 }
 .r7-abertura-barra {
   position: relative;
@@ -68,7 +68,7 @@ html[data-r7-abriu] #r7-abertura {
   inset: 0;
   background: #facc15;
   transform-origin: left;
-  animation: r7-abertura-barra 1.3s ease-in-out 0.25s both;
+  animation: r7-abertura-barra 0.95s ease-in-out 0.2s both;
 }
 @keyframes r7-abertura-logo {
   from { opacity: 0; transform: scale(0.8) rotate(-8deg); }
@@ -85,9 +85,9 @@ html[data-r7-abriu] #r7-abertura {
 @keyframes r7-abertura-sai {
   to { opacity: 0; visibility: hidden; }
 }
-/* Quem pede menos movimento: logo e frase parados por 1,5 s, sem giro nem barra. */
+/* Quem pede menos movimento: logo e frase parados por 1,2 s, sem giro nem barra. */
 @media (prefers-reduced-motion: reduce) {
-  #r7-abertura { animation: r7-abertura-sai 0.01s linear 1.5s forwards; }
+  #r7-abertura { animation: r7-abertura-sai 0.01s linear 1.2s forwards; }
   #r7-abertura img, .r7-abertura-frase { animation: none; }
   .r7-abertura-barra { display: none; }
 }

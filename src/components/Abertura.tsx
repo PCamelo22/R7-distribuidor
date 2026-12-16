@@ -1,14 +1,15 @@
 /**
- * Tela de abertura: logo animado só na primeira abertura da loja em cada sessão do navegador.
+ * Tela de abertura: logo animado em todo carregamento completo da página inicial (F5 ou reabrir).
+ * Não aparece nas outras páginas, na navegação interna (o layout não recarrega) nem no /admin.
  *
  * Tudo é HTML + CSS (sem esperar o React): a loja carrega por baixo ao mesmo tempo,
- * e a abertura some sozinha em ~2 s. O script roda antes da abertura ser desenhada:
- * se a sessão já viu a abertura, marca o <html> e o CSS a esconde, sem piscar.
+ * e a abertura some sozinha em ~1,5 s. O script roda antes da abertura ser desenhada:
+ * fora da página inicial, marca o <html> e o CSS a esconde, sem piscar.
  */
 /** Frase da abertura. Troque aqui. */
 export const FRASE_ABERTURA = "Eletrônicos no atacado e no varejo, com o melhor preço.";
 
-const SCRIPT = `try{var k="r7-abertura";if(sessionStorage.getItem(k)){document.documentElement.setAttribute("data-r7-abriu","")}else{sessionStorage.setItem(k,"1")}}catch(e){}`;
+const SCRIPT = `if(location.pathname!=="/")document.documentElement.setAttribute("data-r7-abriu","")`;
 
 export function Abertura() {
   return (
