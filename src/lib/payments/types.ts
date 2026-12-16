@@ -14,6 +14,14 @@ export type CobrancaInput = {
   cliente: { nome: string; email: string; documento: string };
   cartaoToken?: string;         // token gerado no navegador pelo SDK do gateway (nunca o número do cartão)
   urlRetorno: string;
+  /** Detalhes do pedido, para provedores que montam um resumo (ex.: WhatsApp). */
+  resumo?: {
+    itens: { sku: string; nome: string; quantidade: number; precoUnitario: number; faixaQtdMin: number }[];
+    subtotal: number;
+    desconto: number;
+    endereco: string;
+    documento: string;
+  };
 };
 
 export type CobrancaResultado = {
@@ -33,6 +41,8 @@ export type EventoWebhook = {
 
 export interface PaymentProvider {
   readonly nome: string;
+  /** false = não há gateway: a confirmação do pagamento é feita manualmente no painel. */
+  readonly automatico: boolean;
   criarCobranca(input: CobrancaInput): Promise<CobrancaResultado>;
   consultar(provedorId: string): Promise<StatusPagamento>;
   /** Valida a assinatura e traduz o webhook do gateway para o formato interno. Lança erro se inválido. */

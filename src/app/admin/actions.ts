@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/supabase/server";
 import { slugify } from "@/lib/format";
+import { confirmarPagamentoManual } from "@/lib/payments/service";
 
 type Resultado = { erro?: string; ok?: string } | null;
 const revalidarLoja = () => revalidatePath("/", "layout");
@@ -257,6 +258,14 @@ export async function avancarPedido(id: number, novo: string) {
   if (!p || !FLUXO[p.status]?.includes(novo)) throw new Error("Mudança de status não permitida");
   await supabase.from("pedidos").update({ status: novo }).eq("id", id);
   revalidatePath("/admin/pedidos");
+}
+
+/** Pagamento combinado fora do sistema (WhatsApp): o admin confirma e o pedido vira "pago". */
+export async function confirmarPagamento(id: number) {
+  await requireAdmin();
+  await confirmarPagamentoManual(id);
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin");
 }
 
 export async function cancelarPedido(id: number) {

@@ -67,6 +67,19 @@ src/
 
 ## Pagamento
 
+### Modo atual: WhatsApp (`PAYMENT_PROVIDER=whatsapp`)
+
+Enquanto a API do banco está em stand-by, o checkout fecha pelo WhatsApp:
+
+1. O cliente confirma o pedido no site. `criar_pedido()` grava o pedido, congela os preços e **reserva o estoque**.
+2. A tela do pedido mostra o botão **Enviar pedido no WhatsApp**, que abre `wa.me/WHATSAPP_NUMERO` com a mensagem padrão:
+   saudação pelo horário de Brasília, "R7 Distribuidor! Gostaria de fechar meu pedido R7-000123:", itens com valores e o total no fim.
+3. O pagamento é combinado na conversa. No painel (`/admin/pedidos`), o admin clica **Confirmar pagamento** (pedido vira "Pago") ou **Cancelar** (estoque volta).
+
+Variáveis: `PAYMENT_PROVIDER=whatsapp` e `WHATSAPP_NUMERO` (DDI+DDD+número, só dígitos).
+
+### Gateway (stand-by)
+
 O sistema conversa só com a interface `PaymentProvider` (`src/lib/payments/types.ts`):
 
 ```ts
