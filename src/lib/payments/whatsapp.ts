@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { CobrancaInput, CobrancaResultado, EventoWebhook, PaymentProvider, StatusPagamento } from "./types";
 
+/** Horas que o pedido fica reservado. Tem que bater com a migration _expirar_pedidos_48h (pg_cron). */
+export const RESERVA_HORAS = 48;
+
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 /**

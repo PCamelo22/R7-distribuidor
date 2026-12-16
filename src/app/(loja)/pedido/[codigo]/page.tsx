@@ -4,7 +4,8 @@ import { dataHora, moeda } from "@/lib/format";
 import { STATUS_PEDIDO, type StatusPedido } from "@/lib/types";
 import { provedorAtual } from "@/lib/payments";
 import { simularWebhook } from "./actions";
-import { linkWhatsApp } from "@/lib/payments/whatsapp";
+import { linkWhatsApp, RESERVA_HORAS } from "@/lib/payments/whatsapp";
+import { EnviarWhatsApp } from "@/components/EnviarWhatsApp";
 
 export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) {
   const { codigo } = await params;
@@ -15,6 +16,7 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
   if (!p) notFound();
   const pg = [...(p.pagamentos ?? [])].sort((a, b) => b.id - a.id)[0];
   const mock = provedorAtual() === "mock";
+  const reservadoAte = dataHora(new Date(new Date(p.criado_em).getTime() + RESERVA_HORAS * 3600_000).toISOString());
   type Item = { produto_id: number; nome: string; sku: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number };
   // Link gerado na hora de abrir a página, para a saudação (bom dia/boa tarde/boa noite) bater com o horário do envio.
   const wa = pg?.provedor === "whatsapp" ? linkWhatsApp({
@@ -33,12 +35,10 @@ export default async function Pedido({ params }: PageProps<"/pedido/[codigo]">) 
         <section className="card space-y-3 border-green-500 p-5">
           <h2 className="font-bold">Falta só enviar o pedido para a R7</h2>
           <p className="text-sm text-zinc-600">
-            Seu pedido e o estoque já estão reservados. Toque no botão para mandar o resumo pelo WhatsApp;
-            a forma de pagamento é combinada direto na conversa.
+            Seu pedido e o estoque estão reservados até <strong>{reservadoAte}</strong>. Toque no botão para mandar o resumo
+            pelo WhatsApp; a forma de pagamento é combinada direto na conversa.
           </p>
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn w-full bg-green-600 text-white hover:bg-green-700 sm:w-auto">
-            Enviar pedido no WhatsApp
-          </a>
+          <EnviarWhatsApp href={wa} codigo={p.codigo} reservadoAte={reservadoAte} horas={RESERVA_HORAS} />
         </section>
       ) : null}
 
