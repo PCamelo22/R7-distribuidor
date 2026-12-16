@@ -21,3 +21,73 @@ body { @apply bg-white text-zinc-900 antialiased; }
 @utility tabela { @apply w-full text-sm; & th { @apply tabela-th; } & td { @apply tabela-td; } }
 @utility tabela-th { @apply border-b border-zinc-200 px-3 py-2 text-left text-xs font-semibold uppercase text-zinc-500; }
 @utility tabela-td { @apply border-b border-zinc-100 px-3 py-2 align-middle; }
+
+/* ---------- Tela de abertura (src/components/Abertura.tsx) ---------- */
+#r7-abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: #fff;
+  animation: r7-abertura-sai 0.4s ease-in 1.6s forwards;
+  padding: 1.5rem;
+  text-align: center;
+}
+html[data-r7-abriu] #r7-abertura {
+  display: none;
+}
+#r7-abertura img {
+  width: 176px;
+  height: 176px;
+  animation: r7-abertura-logo 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.r7-abertura-frase {
+  max-width: 30rem;
+  text-wrap: balance;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #18181b;
+  animation: r7-abertura-frase 0.5s ease-out 0.35s both;
+}
+.r7-abertura-barra {
+  position: relative;
+  width: 140px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #e4e4e7;
+  overflow: hidden;
+}
+.r7-abertura-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #facc15;
+  transform-origin: left;
+  animation: r7-abertura-barra 1.3s ease-in-out 0.25s both;
+}
+@keyframes r7-abertura-logo {
+  from { opacity: 0; transform: scale(0.8) rotate(-8deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes r7-abertura-frase {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes r7-abertura-barra {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes r7-abertura-sai {
+  to { opacity: 0; visibility: hidden; }
+}
+/* Quem pede menos movimento: logo e frase parados por 1,5 s, sem giro nem barra. */
+@media (prefers-reduced-motion: reduce) {
+  #r7-abertura { animation: r7-abertura-sai 0.01s linear 1.5s forwards; }
+  #r7-abertura img, .r7-abertura-frase { animation: none; }
+  .r7-abertura-barra { display: none; }
+}
