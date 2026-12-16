@@ -21,7 +21,9 @@ export async function proxy(request: NextRequest) {
   );
   const { data } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  const protegido = ["/admin", "/conta", "/checkout"].some((p) => path.startsWith(p));
+  // No modo WhatsApp o checkout aceita visitante (sem cadastro); a página decide.
+  const rotas = process.env.PAYMENT_PROVIDER === "whatsapp" ? ["/admin", "/conta"] : ["/admin", "/conta", "/checkout"];
+  const protegido = rotas.some((p) => path.startsWith(p));
   if (protegido && !data.user) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";

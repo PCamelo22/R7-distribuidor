@@ -123,3 +123,10 @@ Os produtos de produção são cadastrados pelo painel `/admin`.
    `PAYMENT_PROVIDER=mock`, `PAYMENT_WEBHOOK_SECRET` (texto aleatório longo), `NEXT_PUBLIC_SITE_URL` (URL da Vercel).
 3. No Supabase > Authentication > URL Configuration, colocar a URL da Vercel em *Site URL*.
 4. Criar o primeiro admin com o SQL da seção "Virar administrador" (SQL Editor do Supabase).
+
+### Compra sem cadastro (modo WhatsApp)
+Com `PAYMENT_PROVIDER=whatsapp`, o `/checkout` aceita visitante: só nome + WhatsApp (CPF/CNPJ opcional).
+- O pedido do visitante **não reserva estoque**. A baixa acontece quando o admin clica em "Confirmar pagamento". Se faltar estoque nessa hora, a confirmação é recusada e nada muda.
+- A página do pedido só abre com o token do link (`/pedido/R7-000123?t=...`).
+- Limites: 3 pedidos abertos por WhatsApp e 5 pedidos por IP por hora.
+- Cliente logado continua igual (reserva na criação, 48 h).

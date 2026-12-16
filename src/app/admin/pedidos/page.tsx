@@ -8,10 +8,10 @@ export const metadata = { title: "Pedidos" };
 const PROXIMO: Partial<Record<StatusPedido, StatusPedido>> = { pago: "separando", separando: "enviado", enviado: "entregue" };
 
 export default async function Pedidos({ searchParams }: PageProps<"/admin/pedidos">) {
-  const { status } = await searchParams;
+  const { status, erro } = await searchParams;
   const supabase = await createClient();
   let q = supabase.from("pedidos")
-    .select("id, codigo, status, total, criado_em, clientes(nome, documento, tipo_pessoa), pagamentos(metodo, status)")
+    .select("id, codigo, status, total, criado_em, acesso_token, contato_nome, contato_whatsapp, contato_documento, clientes(nome, documento, tipo_pessoa), pagamentos(metodo, status)")
     .order("criado_em", { ascending: false }).limit(200);
   if (typeof status === "string" && status) q = q.eq("status", status);
   const { data } = await q;
@@ -19,6 +19,7 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Pedidos</h1>
+      {typeof erro === "string" && erro ? <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">{erro}</p> : null}
       <div className="flex flex-wrap gap-2 text-sm">
         <Link href="/admin/pedidos" className={!status ? "btn-primario" : "btn-claro"}>Todos</Link>
         {Object.entries(STATUS_PEDIDO).map(([k, v]) => (
@@ -38,7 +39,17 @@ export default async function Pedidos({ searchParams }: PageProps<"/admin/pedido
                 <tr key={p.id}>
                   <td><Link href={`/pedido/${p.codigo}`} className="font-mono text-xs underline">{p.codigo}</Link></td>
                   <td>{dataHora(p.criado_em)}</td>
-                  <td>{c?.nome}<div className="text-xs text-zinc-500">{c?.tipo_pessoa} {c?.documento}</div></td>
+                  <td>
+                    {c ? <>{c.nome}<div className="text-xs text-zinc-500">{c.tipo_pessoa} {c.documento}</div></> : (
+                      <>
+                        {p.contato_nome} <span className="rounded bg-zinc-100 px-1 text-[10px] uppercase text-zinc-500">sem cadastro</span>
+                        <div className="text-xs">
+                          <a href={`https://wa.me/${p.contato_whatsapp}`} target="_blank" rel="noopener noreferrer" className="text-green-700 underline">WhatsApp {p.contato_whatsapp}</a>
+                          {p.contato_documento ? <span className="text-zinc-500"> · {p.contato_documento}</span> : null}
+                        </div>
+                      </>
+                    )}
+                  </td>
                   <td>{pg ? `${pg.metodo} · ${pg.status}` : "-"}</td>
                   <td className="text-right">{moeda(p.total)}</td>
                   <td>{STATUS_PEDIDO[st]}</td>

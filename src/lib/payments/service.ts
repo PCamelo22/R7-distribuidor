@@ -13,13 +13,15 @@ export async function iniciarPagamento(pedidoId: number, metodo: MetodoPagamento
 
   const { data: pedido, error } = await db
     .from("pedidos")
-    .select("id, codigo, total, subtotal, desconto, status, endereco, cliente:clientes(nome, email, documento, tipo_pessoa), pedido_itens(sku, nome, quantidade, preco_unitario, faixa_qtd_min)")
+    .select("id, codigo, total, subtotal, desconto, status, endereco, acesso_token, contato_nome, contato_documento, cliente:clientes(nome, email, documento, tipo_pessoa), pedido_itens(sku, nome, quantidade, preco_unitario, faixa_qtd_min)")
     .eq("id", pedidoId)
     .single();
   if (error || !pedido) throw new Error("Pedido não encontrado");
   if (pedido.status !== "aguardando_pagamento") throw new Error("Pedido não está aguardando pagamento");
-  const cliente = pedido.cliente as unknown as { nome: string; email: string; documento: string; tipo_pessoa: string };
-  const e = pedido.endereco as { logradouro: string; numero: string; complemento?: string | null; bairro: string; cidade: string; uf: string; cep: string };
+  // Pedido de visitante (sem cadastro) não tem cliente nem endereço: usa o contato informado.
+  const cliente = (pedido.cliente as unknown as { nome: string; email: string; documento: string; tipo_pessoa: string } | null)
+    ?? { nome: pedido.contato_nome ?? "", email: "", documento: pedido.contato_documento ?? "", tipo_pessoa: (pedido.contato_documento ?? "").length === 14 ? "PJ" : "PF" };
+  const e = pedido.endereco as { logradouro: string; numero: string; complemento?: string | null; bairro: string; cidade: string; uf: string; cep: string } | null;
   const itens = (pedido.pedido_itens as { sku: string; nome: string; quantidade: number; preco_unitario: number; faixa_qtd_min: number }[]) ?? [];
 
   const { data: pg, error: e2 } = await db
@@ -41,10 +43,10 @@ export async function iniciarPagamento(pedidoId: number, metodo: MetodoPagamento
       itens: itens.map((it) => ({ sku: it.sku, nome: it.nome, quantidade: it.quantidade, precoUnitario: Number(it.preco_unitario), faixaQtdMin: it.faixa_qtd_min })),
       subtotal: Number(pedido.subtotal),
       desconto: Number(pedido.desconto),
-      endereco: `${e.logradouro}, ${e.numero}${e.complemento ? ` ${e.complemento}` : ""} - ${e.bairro}, ${e.cidade}/${e.uf} - CEP ${e.cep}`,
-      documento: `${cliente.tipo_pessoa === "PJ" ? "CNPJ" : "CPF"} ${formatarDoc(cliente.documento)}`,
+      endereco: e ? `${e.logradouro}, ${e.numero}${e.complemento ? ` ${e.complemento}` : ""} - ${e.bairro}, ${e.cidade}/${e.uf} - CEP ${e.cep}` : "a combinar",
+      documento: cliente.documento ? `${cliente.tipo_pessoa === "PJ" ? "CNPJ" : "CPF"} ${formatarDoc(cliente.documento)}` : "",
     },
-    urlRetorno: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${pedido.codigo}`,
+    urlRetorno: `${process.env.NEXT_PUBLIC_SITE_URL}/pedido/${pedido.codigo}${pedido.cliente ? "" : `?t=${pedido.acesso_token}`}`,
   });
 
   await db.from("pagamentos").update({
