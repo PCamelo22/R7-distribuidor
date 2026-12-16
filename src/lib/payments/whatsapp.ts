@@ -57,6 +57,7 @@ export function montarMensagem(i: CobrancaInput, agora = new Date()) {
     ),
     "",
   ];
+  if (r?.endereco && r.endereco !== "a combinar") linhas.push(`Entrega: ${r.endereco}`, "");
   if (r && r.desconto > 0) linhas.push(`Subtotal: ${brl(r.subtotal)}`, `Desconto: -${brl(r.desconto)}`);
   linhas.push(`*Total: ${brl(i.valor)}*`);
   return linhas.join("\n");
@@ -66,13 +67,14 @@ export function montarMensagem(i: CobrancaInput, agora = new Date()) {
 export function linkWhatsApp(pedido: {
   codigo: string; total: number; subtotal: number; desconto: number;
   itens: NonNullable<CobrancaInput["resumo"]>["itens"];
+  entrega?: string;
 }) {
   const numero = (process.env.WHATSAPP_NUMERO ?? "").replace(/\D/g, "");
   if (numero.length < 12) return null;
   const texto = montarMensagem({
     pagamentoId: 0, pedidoCodigo: pedido.codigo, valor: pedido.total, metodo: "pix", parcelas: 1,
     cliente: { nome: "", email: "", documento: "" }, urlRetorno: "",
-    resumo: { itens: pedido.itens, subtotal: pedido.subtotal, desconto: pedido.desconto, endereco: "", documento: "" },
+    resumo: { itens: pedido.itens, subtotal: pedido.subtotal, desconto: pedido.desconto, endereco: pedido.entrega ?? "", documento: "" },
   });
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
